@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>蛋白小碗 - 后台微调</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263238;
+      --muted: #657572;
+      --line: #dde8e4;
+      --paper: #fffdf7;
+      --leaf: #4d9f80;
+      --gold: #f7bf5d;
+      --shadow: 0 18px 45px rgba(49, 69, 64, 0.13);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 12%, rgba(247, 191, 93, .22), transparent 28%),
+        linear-gradient(135deg, #f8f6ee, #eef6ef 58%, #f8f1e6);
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .shell {
+      min-height: calc(100vh - 56px);
+      overflow: hidden;
+      background: rgba(255, 253, 247, .9);
+      border: 1px solid rgba(220, 231, 228, .9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.48);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1;
+    }
+
+    p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-weight: 750;
+      line-height: 1.5;
+    }
+
+    a {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 13px;
+      background: #fffefb;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fffefb;
+      outline: none;
+    }
+
+    input { min-height: 42px; }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 44px;
+      border-radius: 14px;
+      padding: 0 14px;
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--ink);
+      color: white;
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: #fffefb;
+      color: var(--ink);
+    }
+
+    .note {
+      padding: 14px;
+      border: 1px solid #ead7a7;
+      border-radius: 18px;
+      background: #fff4cc;
+      color: #74582d;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .status {
+      margin-top: 12px;
+      min-height: 20px;
+      color: #2f755b;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mode-pill {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: #e9f6ef;
+      color: #2f755b;
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 860px) {
+      .app { padding: 14px; }
+      .shell { border-radius: 20px; }
+      header { flex-direction: column; }
+      main { grid-template-columns: 1fr; padding: 14px; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <header>
+        <div>
+          <h1>后台微调</h1>
+          <p>先把这些产品参数调顺，再交回来做交付版。</p>
+        </div>
+        <div class="actions">
+          <span class="mode-pill" id="mode-pill">本地模式</span>
+          <a href="index.html">回客户端</a>
+        </div>
+      </header>
+
+      <main>
+        <aside class="panel">
+          <section id="admin-login">
+            <h2>管理员登录</h2>
+            <div class="form">
+              <label>
+                邮箱
+                <input id="admin-email" type="email" autocomplete="email" />
+              </label>
+              <label>
+                密码
+                <input id="admin-password" type="password" autocomplete="current-password" />
+              </label>
+              <button class="primary" type="button" id="admin-login-button">登录后台</button>
+              <div class="status" id="login-status"></div>
+            </div>
+          </section>
+          <section id="tweak-panel">
+          <h2>核心参数</h2>
+          <div class="form">
+            <div class="row">
+              <label>
+                默认目标 g
+                <input id="default-target" type="number" min="30" step="5" />
+              </label>
+              <label>
+                注册后初始 g
+                <input id="start-protein" type="number" min="0" step="1" />
+              </label>
+            </div>
+            <div class="row">
+              <label>
+                提醒阈值 g
+                <input id="alert-threshold" type="number" min="0" step="1" />
+              </label>
+              <label>
+                强调色
+                <input id="accent" type="color" />
+              </label>
+            </div>
+            <label>
+              提醒说明
+              <input id="saved-note" />
+            </label>
+            <div class="actions">
+              <button class="primary" type="button" id="save">保存 tweak</button>
+              <button class="secondary" type="button" id="reset-client">重置客户端账号</button>
+              <button class="secondary" type="button" id="reset-all">恢复默认</button>
+            </div>
+            <div class="status" id="status"></div>
+          </div>
+          </section>
+        </aside>
+
+        <section class="panel">
+          <h2>食材与演示家人</h2>
+          <div class="form">
+            <label>
+              基础食材 JSON
+              <textarea id="foods-json" spellcheck="false"></textarea>
+            </label>
+            <label>
+              默认家人 JSON
+              <textarea id="family-json" spellcheck="false"></textarea>
+            </label>
+            <div class="note">
+              食材字段：name、portion、protein、icon。为了避免“生重/熟重”混乱，肉类、鱼虾、豆腐都建议写成“熟重”；牛奶/豆浆这种液体写“即饮”。
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const TWEAK_KEY = "protein-bowl-tweaks-v1";
+    const CLIENT_KEY = "protein-bowl-client-v2";
+    const sbConfig = window.PROTEIN_BOWL_SUPABASE || {};
+    const supabaseClient = window.supabase && sbConfig.url && sbConfig.anonKey
+      ? window.supabase.createClient(sbConfig.url, sbConfig.anonKey)
+      : null;
+    const remoteMode = Boolean(supabaseClient);
+
+    const defaults = {
+      defaultTarget: 90,
+      startProtein: 58,
+      alertThreshold: 20,
+      accent: "#4d9f80",
+      savedNote: "提醒逻辑先保存，不打扰。只有家人明显低于目标，并且已经接近晚饭后，才建议发提醒；平时以主动查看为主。",
+      foods: [
+        { name: "鸡蛋", portion: "熟鸡蛋 1 个约 50g", protein: 6, icon: "egg" },
+        { name: "牛奶", portion: "即饮 1 杯 250ml", protein: 8, icon: "milk" },
+        { name: "五花肉", portion: "熟重 200g", protein: 28, icon: "pork" },
+        { name: "虾", portion: "熟虾 1 只约 20g", protein: 5, icon: "shrimp" },
+        { name: "鱼", portion: "熟鱼肉 200g", protein: 40, icon: "fish" },
+        { name: "牛排", portion: "熟重 150g", protein: 39, icon: "steak" },
+        { name: "豆腐", portion: "熟豆腐 200g", protein: 16, icon: "tofu" },
+        { name: "豆浆", portion: "即饮 1 杯 300ml", protein: 9, icon: "soy" },
+        { name: "鸡胸肉", portion: "熟重 100g", protein: 31, icon: "chicken" }
+      ],
+      familySeed: [
+        { name: "妈妈", code: "PRO-1836", target: 70, current: 52, note: "目标偏向维持肌肉和恢复体力。", avatar: "mom" },
+        { name: "爸爸", code: "PRO-2751", target: 75, current: 61, note: "午饭后基本稳，晚餐补一点鱼虾即可。", avatar: "dad" }
+      ]
+    };
+
+    function readJson(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function currentTweaks() {
+      return { ...defaults, ...readJson(TWEAK_KEY, {}) };
+    }
+
+    async function loadRemoteTweaks() {
+      if (!remoteMode) return currentTweaks();
+      const { data, error } = await supabaseClient
+        .from("app_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (error || !data) throw error || new Error("找不到 app_settings。请先运行 supabase-schema.sql。");
+      return {
+        defaultTarget: data.default_target,
+        startProtein: data.start_protein,
+        alertThreshold: data.alert_threshold,
+        accent: data.accent,
+        savedNote: data.saved_note,
+        foods: Array.isArray(data.foods) ? data.foods : defaults.foods,
+        familySeed: defaults.familySeed
+      };
+    }
+
+    async function fillForm() {
+      const tweaks = await loadRemoteTweaks();
+      document.getElementById("default-target").value = tweaks.defaultTarget;
+      document.getElementById("start-protein").value = tweaks.startProtein;
+      document.getElementById("alert-threshold").value = tweaks.alertThreshold;
+      document.getElementById("accent").value = tweaks.accent;
+      document.getElementById("saved-note").value = tweaks.savedNote;
+      document.getElementById("foods-json").value = JSON.stringify(tweaks.foods, null, 2);
+      document.getElementById("family-json").value = JSON.stringify(tweaks.familySeed, null, 2);
+    }
+
+    function setStatus(text, isError = false) {
+      const status = document.getElementById("status");
+      status.textContent = text;
+      status.style.color = isError ? "#b94f43" : "#2f755b";
+    }
+
+    async function ensureAdminSession() {
+      if (!remoteMode) return true;
+      const { data: userData } = await supabaseClient.auth.getUser();
+      const user = userData?.user;
+      if (!user) return false;
+      const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error || !profile?.is_admin) return false;
+      return true;
+    }
+
+    document.getElementById("admin-login-button").addEventListener("click", async () => {
+      if (!remoteMode) {
+        setStatus("本地模式不需要管理员登录。");
+        return;
+      }
+      const email = document.getElementById("admin-email").value.trim();
+      const password = document.getElementById("admin-password").value;
+      const loginStatus = document.getElementById("login-status");
+      loginStatus.textContent = "正在登录...";
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginStatus.textContent = error.message;
+        loginStatus.style.color = "#b94f43";
+        return;
+      }
+      if (!(await ensureAdminSession())) {
+        loginStatus.textContent = "已登录，但这个账号还不是管理员。请在 Supabase 里把 profiles.is_admin 设为 true。";
+        loginStatus.style.color = "#b94f43";
+        return;
+      }
+      loginStatus.textContent = "管理员已登录。";
+      loginStatus.style.color = "#2f755b";
+      document.getElementById("tweak-panel").hidden = false;
+      await fillForm();
+    });
+
+    document.getElementById("save").addEventListener("click", async () => {
+      try {
+        const tweaks = {
+          defaultTarget: Number(document.getElementById("default-target").value) || defaults.defaultTarget,
+          startProtein: Number(document.getElementById("start-protein").value) || 0,
+          alertThreshold: Number(document.getElementById("alert-threshold").value) || 0,
+          accent: document.getElementById("accent").value || defaults.accent,
+          savedNote: document.getElementById("saved-note").value || defaults.savedNote,
+          foods: JSON.parse(document.getElementById("foods-json").value),
+          familySeed: JSON.parse(document.getElementById("family-json").value)
+        };
+        if (remoteMode) {
+          if (!(await ensureAdminSession())) {
+            setStatus("请先用管理员账号登录。", true);
+            return;
+          }
+          const { error } = await supabaseClient.from("app_settings").upsert({
+            id: 1,
+            default_target: tweaks.defaultTarget,
+            start_protein: tweaks.startProtein,
+            alert_threshold: tweaks.alertThreshold,
+            accent: tweaks.accent,
+            saved_note: tweaks.savedNote,
+            foods: tweaks.foods,
+            updated_at: new Date().toISOString()
+          });
+          if (error) throw error;
+          setStatus("已保存到 Supabase。刷新客户端后生效。");
+          return;
+        }
+        localStorage.setItem(TWEAK_KEY, JSON.stringify(tweaks));
+        setStatus("已保存。刷新客户端后生效；如果已经注册，点“重置客户端账号”可重新走注册流程。");
+      } catch (error) {
+        setStatus(`JSON 格式有问题：${error.message}`, true);
+      }
+    });
+
+    document.getElementById("reset-client").addEventListener("click", async () => {
+      if (remoteMode) {
+        await supabaseClient.auth.signOut();
+      }
+      localStorage.removeItem(CLIENT_KEY);
+      setStatus("客户端账号已重置。回客户端会看到注册页。");
+    });
+
+    document.getElementById("reset-all").addEventListener("click", async () => {
+      if (remoteMode) {
+        if (!(await ensureAdminSession())) {
+          setStatus("请先用管理员账号登录。", true);
+          return;
+        }
+        const { error } = await supabaseClient.from("app_settings").upsert({
+          id: 1,
+          default_target: defaults.defaultTarget,
+          start_protein: defaults.startProtein,
+          alert_threshold: defaults.alertThreshold,
+          accent: defaults.accent,
+          saved_note: defaults.savedNote,
+          foods: defaults.foods,
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          setStatus(error.message, true);
+          return;
+        }
+      }
+      localStorage.removeItem(TWEAK_KEY);
+      localStorage.removeItem(CLIENT_KEY);
+      await fillForm();
+      setStatus("已恢复默认，并清空客户端账号。");
+    });
+
+    async function init() {
+      document.getElementById("mode-pill").textContent = remoteMode ? "云端模式" : "本地模式";
+      document.getElementById("admin-login").hidden = !remoteMode;
+      document.getElementById("tweak-panel").hidden = remoteMode;
+      if (!remoteMode || await ensureAdminSession()) {
+        document.getElementById("tweak-panel").hidden = false;
+        await fillForm();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
